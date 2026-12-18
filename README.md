@@ -65,6 +65,8 @@ Open `index.html` in a browser to use the player offline. **Suivant** shows the 
 
 ## Construction workshop and archive
 
+Tressage starts with a single winding region that separates three pockets. The workshop reveals their subdivisions before rasterising the design. Its 17 × 14 trial preserves the 16 intended contacts and has multiple solutions. [Open Tressage](https://thomascabaret.github.io/Intarsia-maker/atelier/tressage.html) · [Read the construction notes](atelier/tressage.md)
+
 Sillage is a work in progress on a full 17 × 14 board. The workshop pairs the continuous drawing with the rasterised board across four revisions. It shows the deductions already supported by the clues and a concrete second partition. [Open the construction workshop](https://thomascabaret.github.io/Intarsia-maker/atelier/) · [Read the construction notes](atelier/README.md)
 
 Enceintes is preserved with its 32-step walkthrough and remains available through `python -m intarsia enceintes`. [Open the archived walkthrough](https://thomascabaret.github.io/Intarsia-maker/?archive=enceintes) · [Read the archived construction notes](archives/construction-enceintes.md)

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intarsia · Tressage</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="atelier.css">
+  <link rel="stylesheet" href="tressage.css">
+  <script src="tressage.js" defer></script>
+  <script src="territoires.js" defer></script>
+</head>
+<body>
+  <main class="shell workshop">
+    <header class="workshop-heading">
+      <nav class="workshop-links" aria-label="Navigation">
+        <a href="../index.html">← Galerie Intarsia</a>
+        <a href="index.html">Essai précédent</a>
+      </nav>
+      <h1>Tressage</h1>
+      <p>Un plan par régions, puis un essai sur 238 cases.</p>
+    </header>
+    <div class="phase-buttons" id="phases" aria-label="Étapes de construction"></div>
+    <div class="territory-layout" id="territory-layout">
+      <section class="workshop-panel" aria-labelledby="map-title">
+        <h2 id="map-title">Plan des régions</h2>
+        <canvas id="regions" width="960" height="816" role="img" aria-label="Carte sans quadrillage des régions remplies"></canvas>
+        <div class="view-buttons region-buttons" id="region-buttons" aria-label="Région à suivre"></div>
+        <p class="grid-caption" id="contacts" aria-live="polite"></p>
+      </section>
+      <section class="workshop-panel territory-notes" aria-labelledby="stage-title">
+        <h2 id="stage-title"></h2>
+        <p id="stage-note"></p>
+        <ul class="pocket-list" id="pockets"></ul>
+        <div class="grid-proof" id="grid-proof" hidden>
+          <div class="view-buttons" id="views" aria-label="Vue de la grille">
+            <button type="button" data-view="owners">Partition visée</button>
+            <button type="button" data-view="raw">Premier maillage</button>
+            <button type="button" data-view="clues">Énoncé</button>
+            <button type="button" data-view="fragment">Isoler H3</button>
+            <button type="button" data-view="fixed">Raccorder H3</button>
+            <button type="button" data-view="variant">Autre partition</button>
+          </div>
+          <div class="board-scroll"><div class="draft-grid" id="draft-grid" role="group" aria-label="Grille de 17 colonnes et 14 lignes"></div></div>
+          <p class="grid-caption" id="grid-caption" aria-live="polite"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
