@@ -4,17 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Intarsia · Bodyguards — Pas à pas</title>
+  <title>Intarsia — Pas à pas</title>
   <link rel="stylesheet" href="style.css">
   <script src="pas-a-pas.js" defer></script>
+  <script src="exemple.js" defer></script>
+  <script src="secret.js" defer></script>
   <script src="lecteur.js" defer></script>
 </head>
 <body>
-  <div class="shell">
+  <div class="shell" id="reader">
     <header class="masthead">
       <div>
-        <p class="puzzle-name">Intarsia #1 <span>·</span> Phistomefel</p>
-        <h1>Bodyguards</h1>
+        <p class="puzzle-name" id="puzzle-name">Intarsia · Phistomefel</p>
+        <h1 id="puzzle-title">Exemple</h1>
       </div>
       <details class="rules">
         <summary>Règles</summary>
@@ -24,15 +26,21 @@
             <li>Les régions qui se touchent par un côté doivent pouvoir être coloriées de deux couleurs différentes.</li>
             <li>Un indice compte les régions distinctes qui touchent la sienne par un côté.</li>
           </ol>
-          <a href="https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000W9O" target="_blank" rel="noopener">Énoncé original et exemple <span aria-hidden="true">↗</span></a>
+          <a id="puzzle-source" href="https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000W9Q" target="_blank" rel="noopener">Énoncé original et exemple <span aria-hidden="true">↗</span></a>
         </div>
       </details>
     </header>
 
-    <main class="player">
+    <div class="puzzle-tabs" id="puzzle-tabs" role="tablist" aria-label="Grilles à explorer">
+      <button type="button" id="tab-example" role="tab" data-track="example" aria-controls="player" aria-selected="true">Exemple</button>
+      <button type="button" id="tab-bodyguards" role="tab" data-track="bodyguards" aria-controls="player" aria-selected="false" tabindex="-1">Problème 1</button>
+      <button type="button" id="tab-secret" role="tab" data-track="secret" aria-controls="player" aria-selected="false" tabindex="-1">Problème 2</button>
+    </div>
+
+    <main id="player" class="player" role="tabpanel" aria-labelledby="tab-example">
       <figure class="board-panel" aria-labelledby="board-caption">
         <div class="board-scroll">
-          <div class="board" id="board" role="group" aria-label="Grille de 19 colonnes et 12 lignes"></div>
+          <div class="board" id="board" role="group" aria-label="Grille"></div>
         </div>
         <figcaption id="board-caption" class="legend">
           <span><i class="swatch added" aria-hidden="true"></i> Nouvelle marque</span>
@@ -41,6 +49,8 @@
           <span class="legend-question" id="legend-question" hidden><i class="swatch question" aria-hidden="true">?</i> Possibilités ouvertes</span>
           <span id="legend-trial" hidden><i class="swatch trial" aria-hidden="true"></i> Marque provisoire</span>
           <span id="legend-conflict" hidden><i class="swatch conflict" aria-hidden="true">×</i> Contradiction</span>
+          <span id="legend-badges" hidden>± Parité relative</span>
+          <span id="legend-exclusions" hidden><i class="swatch excluded" aria-hidden="true"></i><span id="exclusion-caption"></span></span>
         </figcaption>
       </figure>
 

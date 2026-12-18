@@ -1,5 +1,12 @@
 'use strict';
 
+const reader = document.querySelector('#reader');
+const tabs = document.querySelector('#puzzle-tabs');
+const tabButtons = [...tabs.querySelectorAll('[role="tab"]')];
+const player = document.querySelector('#player');
+const puzzleName = document.querySelector('#puzzle-name');
+const puzzleTitle = document.querySelector('#puzzle-title');
+const puzzleSource = document.querySelector('#puzzle-source');
 const board = document.querySelector('#board');
 const stepTitle = document.querySelector('#step-title');
 const explanation = document.querySelector('#explanation');
@@ -13,13 +20,22 @@ const jumpValue = document.querySelector('#jump-value');
 const questionLegend = document.querySelector('#legend-question');
 const trialLegend = document.querySelector('#legend-trial');
 const conflictLegend = document.querySelector('#legend-conflict');
+const badgeLegend = document.querySelector('#legend-badges');
+const exclusionLegend = document.querySelector('#legend-exclusions');
+const exclusionCaption = document.querySelector('#exclusion-caption');
 
-const { columns, rows, clues } = puzzle;
-const missing = new Set(puzzle.missing);
+const sourceBase = 'https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=';
+const tracks = {
+  example: { ...example, title: 'Exemple', name: 'Intarsia · Phistomefel', source: '000W9Q' },
+  bodyguards: { puzzle, regions, steps, title: 'Bodyguards', name: 'Intarsia #1 · Phistomefel', source: '000W9O' },
+  secret: { ...secret, title: 'Secret', name: 'Intarsia #2 · Phistomefel', source: '000W9Q' },
+};
 const cells = new Map();
-const lastStep = steps.length - 1;
+const positions = new Map();
+let activeTrack;
+let index = 0;
 
-function coordinate(column, row) {
+function coordinate(columns, rows, missing, column, row) {
   if (row < 1 || row > rows || column < 0 || column >= columns.length) return null;
   const name = `${columns[column]}${row}`;
   return missing.has(name) ? null : name;
@@ -38,14 +54,20 @@ function appendCoordinate(value) {
   board.append(label);
 }
 
-function buildBoard() {
+function buildBoard({ columns, rows, missing: gaps, clues }) {
+  const missing = new Set(gaps);
+  const nameAt = (column, row) => coordinate(columns, rows, missing, column, row);
+  cells.clear();
+  board.replaceChildren();
+  board.style.setProperty('--columns', columns.length);
+  board.setAttribute('aria-label', `Grille de ${columns.length} colonnes et ${rows} lignes`);
   appendCoordinate('');
   for (const column of columns) appendCoordinate(column);
 
   for (let row = 1; row <= rows; row += 1) {
     appendCoordinate(row);
     for (let column = 0; column < columns.length; column += 1) {
-      const name = coordinate(column, row);
+      const name = nameAt(column, row);
       if (!name) {
         board.append(makeElement('span', 'hole', ''));
         continue;
@@ -55,15 +77,18 @@ function buildBoard() {
       cell.dataset.coordinate = name;
       cell.setAttribute('role', 'img');
       const neighbors = {
-        north: coordinate(column, row - 1), south: coordinate(column, row + 1),
-        west: coordinate(column - 1, row), east: coordinate(column + 1, row),
+        north: nameAt(column, row - 1), south: nameAt(column, row + 1),
+        west: nameAt(column - 1, row), east: nameAt(column + 1, row),
       };
       const walls = Object.keys(neighbors).filter((direction) => !neighbors[direction]);
       const label = makeElement('span', clues[name] ? 'clue' : 'notation', clues[name] ?? '');
       label.setAttribute('aria-hidden', 'true');
       cell.append(label);
+      const badge = makeElement('span', 'cell-badge', '');
+      badge.setAttribute('aria-hidden', 'true');
+      cell.append(badge);
       board.append(cell);
-      cells.set(name, { cell, label, neighbors, walls });
+      cells.set(name, { cell, label, badge, neighbors, walls });
     }
   }
 }
@@ -80,32 +105,44 @@ function invertAssignments(assignments) {
   return result;
 }
 
-function makeSnapshots() {
+function makeSnapshots(trackSteps) {
   let owners = {};
   let aliases = {};
   let notes = {};
+  let badges = {};
+  let exclusions = {};
 
-  return steps.map((step) => {
+  return trackSteps.map((step) => {
     const added = invertAssignments(step.set);
     owners = { ...owners, ...added };
     aliases = { ...aliases, ...step.aliases };
     notes = { ...notes, ...step.note };
+    badges = { ...badges, ...step.badges };
+    for (const [region, names] of Object.entries(step.exclude ?? {})) {
+      exclusions = { ...exclusions, [region]: new Set([...(exclusions[region] ?? []), ...words(names)]) };
+    }
     return {
-      owners, aliases, notes, added, support: new Set(words(step.support)),
+      owners, aliases, notes, badges, added, support: new Set(words(step.support)),
       trial: invertAssignments(step.trial), trialOptions: new Set(words(step.trialOptions)),
-      conflict: step.conflict,
+      conflict: step.conflict, excludedRegion: step.showExclusions,
+      excludedCells: exclusions[step.showExclusions],
     };
   });
 }
 
+function shortRegionLabel(region) {
+  return tracks[activeTrack].regions?.[region]?.label ?? region;
+}
+
 function regionLabel(region, aliases) {
-  const shortName = regions[region].label;
+  const shortName = shortRegionLabel(region);
   return aliases[region] ? `${shortName} · ${aliases[region]}` : shortName;
 }
 
 function renderBoard(state) {
-  const { owners, aliases, notes, added, support, trial, trialOptions, conflict } = state;
-  for (const [name, { cell, label, neighbors, walls }] of cells) {
+  const { clues } = tracks[activeTrack].puzzle;
+  const { owners, aliases, notes, badges, added, support, trial, trialOptions, conflict, excludedRegion, excludedCells } = state;
+  for (const [name, { cell, label, badge, neighbors, walls }] of cells) {
     const region = trial[name] ?? owners[name];
     const cellClasses = ['cell', ...walls];
     const description = [name];
@@ -120,6 +157,10 @@ function renderBoard(state) {
     }
     if (support.has(name)) cellClasses.push('support');
     if (added[name]) cellClasses.push('added');
+    if (excludedCells?.has(name)) {
+      cellClasses.push('excluded');
+      description.push(`exclue pour ${shortRegionLabel(excludedRegion)}`);
+    }
     const isOpen = !region && (notes[name] || trialOptions.has(name));
     if (isOpen) cellClasses.push('open');
     if (trialOptions.has(name)) description.push('région intermédiaire dans l’essai');
@@ -129,14 +170,19 @@ function renderBoard(state) {
       cellClasses.push('conflict');
       description.push('contradiction, case isolée');
     }
-    if (!clues[name]) label.textContent = region ? regions[region].label : (isOpen ? '?' : '');
+    if (!clues[name]) label.textContent = region ? shortRegionLabel(region) : (isOpen ? '?' : '');
+    badge.textContent = badges[name] ?? '';
+    if (badges[name]) description.push(`parité ${badges[name]}`);
     cell.className = cellClasses.join(' ');
     cell.title = description.join(' · ');
     cell.setAttribute('aria-label', cell.title);
   }
-  questionLegend.hidden = !Object.keys(notes).some((name) => !owners[name]);
+  questionLegend.hidden = !Object.keys(notes).some((name) => notes[name] && !owners[name]);
   trialLegend.hidden = Object.keys(trial).length === 0;
   conflictLegend.hidden = !conflict;
+  badgeLegend.hidden = Object.keys(badges).length === 0;
+  exclusionLegend.hidden = !excludedCells?.size;
+  exclusionCaption.textContent = excludedCells?.size ? `Exclue pour ${shortRegionLabel(excludedRegion)}` : '';
 }
 
 function renderMarks(step, aliases) {
@@ -163,13 +209,15 @@ function setOptionalText(element, value) {
   element.hidden = !value;
 }
 
-let index = 0;
-const snapshots = makeSnapshots();
+const snapshots = Object.fromEntries(Object.entries(tracks).map(([id, track]) => [id, makeSnapshots(track.steps)]));
 
 function showStep(position) {
+  const trackSteps = tracks[activeTrack].steps;
+  const lastStep = trackSteps.length - 1;
   index = Math.max(0, Math.min(lastStep, position));
-  const step = steps[index];
-  const state = snapshots[index];
+  positions.set(activeTrack, index);
+  const step = trackSteps[index];
+  const state = snapshots[activeTrack][index];
   renderBoard(state);
   stepTitle.textContent = step.title;
   explanation.replaceChildren(...step.paragraphs.map((paragraph) => makeElement('p', '', paragraph)));
@@ -183,16 +231,50 @@ function showStep(position) {
   jumpValue.value = `${index} / ${lastStep}`;
 }
 
-buildBoard();
-jump.max = lastStep;
-showStep(0);
+function activateTrack(id) {
+  const track = tracks[id];
+  activeTrack = id;
+  reader.dataset.track = id;
+  player.setAttribute('aria-labelledby', `tab-${id}`);
+  for (const button of tabButtons) {
+    const selected = button.dataset.track === id;
+    button.setAttribute('aria-selected', String(selected));
+    button.tabIndex = selected ? 0 : -1;
+  }
+  puzzleName.textContent = track.name;
+  puzzleTitle.textContent = track.title;
+  puzzleSource.href = sourceBase + track.source;
+  document.title = `Intarsia · ${track.title} — Pas à pas`;
+  buildBoard(track.puzzle);
+  jump.max = track.steps.length - 1;
+  showStep(positions.get(id) ?? 0);
+}
+
+for (const button of tabButtons) {
+  button.addEventListener('click', () => activateTrack(button.dataset.track));
+}
+tabs.addEventListener('keydown', (event) => {
+  const current = tabButtons.indexOf(event.target);
+  if (current < 0) return;
+  let target;
+  if (event.key === 'ArrowLeft') target = (current + tabButtons.length - 1) % tabButtons.length;
+  if (event.key === 'ArrowRight') target = (current + 1) % tabButtons.length;
+  if (event.key === 'Home') target = 0;
+  if (event.key === 'End') target = tabButtons.length - 1;
+  if (target === undefined) return;
+  event.preventDefault();
+  activateTrack(tabButtons[target].dataset.track);
+  tabButtons[target].focus();
+});
+
+activateTrack('example');
 
 previous.addEventListener('click', () => showStep(index - 1));
 next.addEventListener('click', () => showStep(index + 1));
 jump.addEventListener('input', () => showStep(Number(jump.value)));
 document.addEventListener('keydown', (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  if (event.target.matches('input, textarea, select, [contenteditable]')) return;
+  if (event.target.matches('input, textarea, select, [contenteditable], [role="tab"]')) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     showStep(index + (event.key === 'ArrowRight' ? 1 : -1));
