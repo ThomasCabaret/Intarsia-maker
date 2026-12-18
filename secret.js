@@ -148,9 +148,9 @@ const secret = {
       paragraphs: [
         'H2 est entre Y en H1 et D2. H3 touche F3 et I3, distinctes et du même signe. Si H2 est Y, H3 doit être D2, seul voisin de Y qui puisse toucher F3 et I3. Si H2 est D2, H3 doit être encore D2 : un autre voisin commun serait de même signe que D2 et ne pourrait pas le toucher.',
         'Le bloc de D2 qui contient l’indice n’a plus qu’une sortie par H2. Le même test de sortie force J2 depuis I2 et L2 depuis K2. Les sorties apparentes J3 et L3 sont des impasses pour D2 : J3 est coincée entre I3, J4 interdit car voisin de J5, et K3 interdit car voisin de K4. L3 est bloquée de la même façon par K3, M3 et L4.',
-        'D2 doit donc descendre de M2 par N2, N3 et N4 pour raccorder ses morceaux du bas. Y, désormais bloquée par N2, rejoint O2 depuis N1 en passant par O1.',
+        'Le morceau de D2 qui arrive en M2 doit rejoindre N3. Il ne lui reste que N2 pour sortir. Y, désormais bloquée par N2, rejoint O2 depuis N1 en passant par O1.',
       ],
-      set: { D2: 'H3 H2 J2 L2 N2 N4', guardian: 'O1' },
+      set: { D2: 'H3 H2 J2 L2 N2', guardian: 'O1' },
       support: 'G2 H1 I1 I2 I3 J1 J3 J4 J5 K1 K2 K3 K4 L1 L3 L4 M1 M2 M3 N1 N3 O2',
     },
     {
@@ -186,9 +186,11 @@ const secret = {
     {
       title: 'Deux trajets restent possibles autour de E9',
       paragraphs: [
+        'Le morceau de D2 du haut doit rejoindre celui d’E8. Sa seule sortie encore ouverte est N4, sous N3. Les détours par J3 et L3 sont des impasses, et Y ferme O3.',
         'E9 est entre Y en D9 et D2 en E8. E9 appartient à l’une des deux. Si E9 est Y, le fragment de D2 en E8 ne peut poursuivre que par F8.',
         'Si E9 est D2, le morceau de Y en D9 doit sortir par D10. Le bras de B2 en C10 doit donc contourner D10 par C11 puis D11 et E11. Avec D11 et C10 dans B2, Y doit continuer de D10 en E10. On conserve les deux passages, en E9 et en E10, sans poser de propriétaire certain sur ces cases.',
       ],
+      set: { D2: 'N4' },
       note: { E9: 'Y ou D2', F8: 'D2 si E9 est Y', D10: 'Y si E9 est D2',
         E10: 'Y si E9 est D2', C11: 'B2 si E9 est D2', D11: 'B2 si E9 est D2', E11: 'B2 si E9 est D2' },
       support: 'D9 E8 C10 B10 F7 F8 D10 E10',
@@ -331,18 +333,19 @@ const secret = {
         'Ce trajet enfermerait S9 en bas, entre B2 et le bord. La seule ouverture de cette poche serait Q6. Or Q6 touche P6 et R6, tous deux B2 : elle ne peut appartenir à aucune autre région positive. Dans la poche, S9 ne pourrait donc toucher que B2 et Q8, les seules régions positives qui y ont accès. Il lui faut trois voisins. Le détour par T8 est impossible.',
         'B2 doit prendre U9, puis V9, V8, W8, W7 et W6. Pour revenir vers l’ouest au-dessus des 3 interdits, il doit poursuivre par W5, W4 et W3, puis franchir la colonne U en U2. V2 et T2 prolongent U2 de chaque côté.',
       ],
-      set: { B2: 'U9 V9 V8 W8 W7 W6 W5 W4 W3 V2 U2 T2' }, exclude: { B2: 'T8' }, showExclusions: 'B2',
+      set: { B2: 'U9 V9 V8 W8 W7 W6 W5 W4 W3 V2 U2 T2' },
+      note: { T8: 'le raccord de B2 ne passe pas par ici' },
       support: 'P6 P7 Q6 Q7 Q8 Q9 R6 R7 R8 R9 S7 S8 S9 T6 T7 T8 T9 U4 U7 V4 V7',
       rule: 'Une liaison possible peut enfermer une région avec trop peu de voisins distincts.',
     },
     {
       title: 'Le contournement fixe les signes du côté droit',
       paragraphs: [
-        'V4 et V7 touchent B2 par le bord droit, et touchent respectivement U4 et U7. Elles ne peuvent pas appartenir à B2, qui ne touche aucun de ces deux indices. Elles appartiennent donc à des voisins négatifs de B2. U4 et U7 sont positifs. T6 est alors négatif, puisque la répartition des signes est complète.',
+        'V4 et V7 touchent B2 par le bord droit, et touchent respectivement U4 et U7. Elles ne peuvent pas appartenir à B2, qui ne touche aucun de ces deux indices. Elles appartiennent donc à des voisins négatifs de B2. U4 et U7 sont positifs. T6 est alors négatif, puisque la répartition des signes est complète. T8 ne peut pas appartenir à B2 : T7 serait entre B2 et T6, de signes opposés, dont le contact est interdit.',
         'V7 doit rejoindre son indice par V6. U6, entre T6 et U7, ne peut être que T6 ou U7. Au contact de V6, négatif et distinct de T6, U6 est U7. V6 doit donc sortir en V5. V4, également négative, prend le même propriétaire. Enfin U5 est entre U4 et U7, tous deux positifs, et prend aussi le propriétaire négatif de V5.',
         'U8 touche U7 et B2, donc elle est négative. Elle ne peut se raccorder que par T8, puis S8, puisque T7 est entre T6 et U7 et ne peut appartenir à aucun des voisins négatifs de B2. S8 touche S9 et appartient donc à S9. T7, entre T6 et U7, ne peut plus être T6 au contact de S8 et est U7.',
       ],
-      set: { S9: 'S9 S8 T8 U8', U7: 'U7 U6 T7' },
+      set: { S9: 'S9 S8 T8 U8', U7: 'U7 U6 T7' }, exclude: { B2: 'T8' }, showExclusions: 'B2',
       badges: { U4: '+', U7: '+', T6: '−' },
       note: { V4: 'même propriétaire que V5, V6, V7 et U5', V7: 'Q2, P7 ou S9, comme V4' },
       support: 'Q8 B2 Q2 P7 W4 W5 W6 W7 V8 U9 U4 U7 S9 T6 T7 T9',
