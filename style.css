@@ -89,6 +89,12 @@ h1 { margin: 0; font-size: clamp(2.7rem, 5vw, 4.7rem); line-height: .96; letter-
 [data-track="example"] .region-F1 { --cell-color: #ece0b9; }
 [data-track="example"] .region-B4 { --cell-color: #d3e2e8; }
 [data-track="example"] .region-C2, [data-track="secret"] .region-C3 { --cell-color: var(--leaf); }
+[data-track="enceintes"] [class*="region-"] { --cell-color: var(--leaf); }
+[data-track="enceintes"] .region-M1 { --cell-color: var(--alpha); }
+[data-track="enceintes"] .region-L7 { --cell-color: var(--beta); }
+[data-track="enceintes"] .region-H7 { --cell-color: var(--gamma); }
+[data-track="enceintes"] .colour-zero { --cell-color: #b6dacf; background: var(--cell-color); }
+[data-track="enceintes"] .colour-one { --cell-color: #f2d5a5; background: var(--cell-color); }
 .legend { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 5px; margin: 13px 0 0 1.35rem; color: var(--muted); font-size: .75rem; }
 .legend > span { display: inline-flex; align-items: center; gap: 5px; }
 .swatch { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 2px; font-size: .67rem; font-style: normal; }
@@ -134,6 +140,7 @@ h2 { margin: 0 0 12px; font-size: clamp(1.65rem, 2.5vw, 2.35rem); line-height: 1
   .board-panel, .step-panel { width: 100%; }
   .board { min-width: 0; grid-template-columns: 1rem repeat(var(--columns), minmax(0, 1fr)); }
   [data-track="secret"] .board { min-width: 460px; }
+  [data-track="enceintes"] .board { min-width: 480px; }
   .coordinate { min-height: 1rem; font-size: clamp(.47rem, 2vw, .6rem); }
   .clue { font-size: clamp(.62rem, 3.4vw, 1rem); }
   .notation { font-size: clamp(.51rem, 2.5vw, .7rem); }

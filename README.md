@@ -4,11 +4,12 @@ Intarsia-maker contains a step-by-step player and a local deduction solver for I
 
 ## Puzzles and sources
 
-| Solver name | Player tab | Original puzzle by Phistomefel |
+| Solver name | Player tab | Source |
 | --- | --- | --- |
-| `example` | Exemple | Shared 6 × 6 example in [Bodyguards](https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000W9O) and [Secret](https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000W9Q) |
-| `bodyguards` | Problème 1 | [Intarsia #1 (Bodyguards)](https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000W9O) |
-| `secret` | Problème 2 | [Intarsia #2 (Secret)](https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000W9Q) |
+| `example` | Exemple | Phistomefel's shared 6 × 6 example in [Bodyguards](https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000W9O) and [Secret](https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000W9Q) |
+| `bodyguards` | Problème 1 | [Intarsia #1 (Bodyguards) by Phistomefel](https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000W9O) |
+| `secret` | Problème 2 | [Intarsia #2 (Secret) by Phistomefel](https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000W9Q) |
+| `enceintes` | Enceintes | Original 224-cell puzzle. [Play the 32-step walkthrough](https://thomascabaret.github.io/Intarsia-maker/#enceintes) · [Construction notes with spoilers, in French](construction-enceintes.md) |
 
 ## Local solver
 
@@ -18,6 +19,7 @@ Run these commands from the repository root with Python 3.10 or later. The solve
 python -m intarsia example --depth 0
 python -m intarsia bodyguards
 python -m intarsia secret --trace secret-trace.json
+python -m intarsia enceintes --depth 0 --trace enceintes-trace.json
 ```
 
 The terminal shows the number of fixed cells, the number of probes, the deepest assumption reached, and the board. Coordinates such as `A1` name the region by the location of its clue. A `.` marks a cell with multiple possible owners, and `#` marks a position outside the board. The command exits with 0 for a validated solution, 1 for a stalled run or a contradiction, and 2 for invalid input or an I/O error.
@@ -27,10 +29,11 @@ The terminal shows the number of fixed cells, the number of probes, the deepest 
 | Example | Solved | Solved |
 | Bodyguards | Stalls | Solved |
 | Secret | Stalls | Solved |
+| Enceintes | Solved | Solved |
 
-The solver applies direct rules until they stop producing new facts. At depth 1 it can test an assumption, apply direct rules inside that trial, and keep the opposite fact if a contradiction occurs. It can repeat this at the main level, with each new trial starting from the current deductions. Set `--depth 0` to disable trials or increase the limit to permit nested trials. `--max-probes` caps the total trials at 64 by default. A completed trial can supply a validated solution, with any surviving assumptions explicitly recorded in its trace. Uniqueness is outside the solver's current scope.
+The solver applies direct rules until they stop producing new facts. At depth 1 it can test an assumption, apply direct rules inside that trial, and keep the opposite fact if a contradiction occurs. It can repeat this at the main level, with each new trial starting from the current deductions. Set `--depth 0` to disable trials or increase the limit to permit nested trials. `--max-probes` caps the total trials at 64 by default. A completed trial can supply a validated solution, with any surviving assumptions explicitly recorded in its trace. For Enceintes, direct rules force every assignment, which establishes uniqueness. The bounded solver does not enumerate alternative solutions.
 
-`--trace` exports a JSON document with the input grid, the resulting annotations, and the ordered deductions. Each step has a rule identifier, a readable explanation, and the annotation it adds. Refutations include the temporary trial and the contradiction. The same trace is available for partial results. The browser player currently replays the hand-written walkthroughs.
+`--trace` exports a JSON document with the input grid, the resulting annotations, and the ordered deductions. Each step has a rule identifier, a readable explanation, and the annotation it adds. Refutations include the temporary trial and the contradiction. The same trace is available for partial results. The Enceintes walkthrough groups the generated deductions into 32 annotated steps.
 
 ### Annotation state and rules
 

@@ -9,7 +9,7 @@ from .model import Puzzle, singleton
 from .solver import solve
 
 
-BUILTINS = ("example", "bodyguards", "secret")
+BUILTINS = ("example", "bodyguards", "secret", "enceintes")
 
 
 def report(result):
@@ -71,7 +71,7 @@ def print_board(result):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Solve Intarsia with direct deduction and bounded assumptions.")
-    parser.add_argument("puzzle", help="example, bodyguards, secret, or a puzzle JSON file")
+    parser.add_argument("puzzle", help=f"{', '.join(BUILTINS)}, or a puzzle JSON file")
     parser.add_argument("--depth", type=int, default=1, help="maximum nested assumptions (default: 1; 0 means direct deductions only)")
     parser.add_argument("--max-probes", type=int, default=64, help="total assumption attempts per run (default: 64)")
     parser.add_argument("--no-balance", action="store_true", help="disable the optional arithmetic colour-balance rule")

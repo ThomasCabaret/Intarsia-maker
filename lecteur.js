@@ -7,6 +7,7 @@ const player = document.querySelector('#player');
 const puzzleName = document.querySelector('#puzzle-name');
 const puzzleTitle = document.querySelector('#puzzle-title');
 const puzzleSource = document.querySelector('#puzzle-source');
+const puzzleSourceLabel = document.querySelector('#puzzle-source-label');
 const board = document.querySelector('#board');
 const stepTitle = document.querySelector('#step-title');
 const explanation = document.querySelector('#explanation');
@@ -21,6 +22,7 @@ const questionLegend = document.querySelector('#legend-question');
 const trialLegend = document.querySelector('#legend-trial');
 const conflictLegend = document.querySelector('#legend-conflict');
 const badgeLegend = document.querySelector('#legend-badges');
+const coloringLegend = document.querySelector('#legend-coloring');
 const exclusionLegend = document.querySelector('#legend-exclusions');
 const exclusionCaption = document.querySelector('#exclusion-caption');
 
@@ -29,6 +31,11 @@ const tracks = {
   example: { ...example, title: 'Exemple', name: 'Intarsia · Phistomefel', source: '000W9Q' },
   bodyguards: { puzzle, regions, steps, title: 'Bodyguards', name: 'Intarsia #1 · Phistomefel', source: '000W9O' },
   secret: { ...secret, title: 'Secret', name: 'Intarsia #2 · Phistomefel', source: '000W9Q' },
+  enceintes: {
+    ...enceintes, title: 'Enceintes', name: 'Intarsia · Création originale',
+    sourceUrl: 'https://github.com/ThomasCabaret/Intarsia-maker/blob/main/construction-enceintes.md',
+    sourceLabel: 'Carnet de construction (solution dévoilée)',
+  },
 };
 const cells = new Map();
 const positions = new Map();
@@ -105,14 +112,14 @@ function invertAssignments(assignments) {
   return result;
 }
 
-function makeSnapshots(trackSteps) {
-  let owners = {};
+function makeSnapshots(track) {
+  let owners = track.finalColors ? Object.fromEntries(Object.keys(track.puzzle.clues).map((name) => [name, name])) : {};
   let aliases = {};
   let notes = {};
   let badges = {};
   let exclusions = {};
 
-  return trackSteps.map((step) => {
+  return track.steps.map((step, position) => {
     const added = invertAssignments(step.set);
     owners = { ...owners, ...added };
     aliases = { ...aliases, ...step.aliases };
@@ -126,6 +133,7 @@ function makeSnapshots(trackSteps) {
       trial: invertAssignments(step.trial), trialOptions: new Set(words(step.trialOptions)),
       conflict: step.conflict, excludedRegion: step.showExclusions,
       excludedCells: exclusions[step.showExclusions],
+      colors: position === track.steps.length - 1 ? track.finalColors : undefined,
     };
   });
 }
@@ -141,7 +149,7 @@ function regionLabel(region, aliases) {
 
 function renderBoard(state) {
   const { clues } = tracks[activeTrack].puzzle;
-  const { owners, aliases, notes, badges, added, support, trial, trialOptions, conflict, excludedRegion, excludedCells } = state;
+  const { owners, aliases, notes, badges, added, support, trial, trialOptions, conflict, excludedRegion, excludedCells, colors } = state;
   for (const [name, { cell, label, badge, neighbors, walls }] of cells) {
     const region = trial[name] ?? owners[name];
     const cellClasses = ['cell', ...walls];
@@ -150,6 +158,10 @@ function renderBoard(state) {
     if (region) {
       cellClasses.push(`region-${region}`);
       description.push(`${trial[name] ? 'essai' : 'région'} ${regionLabel(region, aliases)}`);
+      if (colors) {
+        cellClasses.push(colors[region] ? 'colour-one' : 'colour-zero');
+        description.push(`couleur ${colors[region] + 1}`);
+      }
       for (const direction of ['north', 'west']) {
         const other = trial[neighbors[direction]] ?? owners[neighbors[direction]];
         if (other && other !== region) cellClasses.push(`seam-${direction}`);
@@ -171,8 +183,8 @@ function renderBoard(state) {
       description.push('contradiction, case isolée');
     }
     if (!clues[name]) label.textContent = region ? shortRegionLabel(region) : (isOpen ? '?' : '');
-    badge.textContent = badges[name] ?? '';
-    if (badges[name]) description.push(`parité ${badges[name]}`);
+    badge.textContent = colors ? '' : (badges[name] ?? '');
+    if (badge.textContent) description.push(`parité ${badge.textContent}`);
     cell.className = cellClasses.join(' ');
     cell.title = description.join(' · ');
     cell.setAttribute('aria-label', cell.title);
@@ -180,7 +192,8 @@ function renderBoard(state) {
   questionLegend.hidden = !Object.keys(notes).some((name) => notes[name] && !owners[name]);
   trialLegend.hidden = Object.keys(trial).length === 0;
   conflictLegend.hidden = !conflict;
-  badgeLegend.hidden = Object.keys(badges).length === 0;
+  badgeLegend.hidden = Boolean(colors) || Object.keys(badges).length === 0;
+  coloringLegend.hidden = !colors;
   exclusionLegend.hidden = !excludedCells?.size;
   exclusionCaption.textContent = excludedCells?.size ? `Exclue pour ${shortRegionLabel(excludedRegion)}` : '';
 }
@@ -209,7 +222,7 @@ function setOptionalText(element, value) {
   element.hidden = !value;
 }
 
-const snapshots = Object.fromEntries(Object.entries(tracks).map(([id, track]) => [id, makeSnapshots(track.steps)]));
+const snapshots = Object.fromEntries(Object.entries(tracks).map(([id, track]) => [id, makeSnapshots(track)]));
 
 function showStep(position) {
   const trackSteps = tracks[activeTrack].steps;
@@ -243,7 +256,8 @@ function activateTrack(id) {
   }
   puzzleName.textContent = track.name;
   puzzleTitle.textContent = track.title;
-  puzzleSource.href = sourceBase + track.source;
+  puzzleSource.href = track.sourceUrl ?? (sourceBase + track.source);
+  puzzleSourceLabel.textContent = track.sourceLabel ?? 'Énoncé original et exemple';
   document.title = `Intarsia · ${track.title} — Pas à pas`;
   buildBoard(track.puzzle);
   jump.max = track.steps.length - 1;
@@ -267,7 +281,8 @@ tabs.addEventListener('keydown', (event) => {
   tabButtons[target].focus();
 });
 
-activateTrack('example');
+const requestedTrack = window.location.hash.slice(1);
+activateTrack(Object.hasOwn(tracks, requestedTrack) ? requestedTrack : 'example');
 
 previous.addEventListener('click', () => showStep(index - 1));
 next.addEventListener('click', () => showStep(index + 1));

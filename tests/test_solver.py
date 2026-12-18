@@ -1,3 +1,4 @@
+import json
 import unittest
 from itertools import groupby
 from pathlib import Path
@@ -9,6 +10,42 @@ PUZZLES = Path(__file__).resolve().parents[1] / "intarsia" / "puzzles"
 
 
 class SolverTests(unittest.TestCase):
+    def test_enceintes_walkthrough_and_enclosures(self):
+        puzzle = Puzzle.load(PUZZLES / "enceintes.json")
+        result = solve(puzzle, max_depth=0, use_balance=False)
+        self.assertEqual((result.status, result.probes), ("solved", 0))
+        self.assertEqual(len(result.owners), 224)
+
+        script = (PUZZLES.parents[1] / "enceintes.js").read_text(encoding="utf-8")
+        track = json.loads(script.removeprefix("const enceintes = ").strip().removesuffix(";"))
+        self.assertEqual(track["puzzle"]["clues"], dict(zip(puzzle.region_names, puzzle.degrees)))
+        owners = dict(zip(puzzle.names, (puzzle.region_names[r] for r in result.owners)))
+        marks = {name: name for name in puzzle.region_names}
+        for step in track["steps"]:
+            for name, cells in step.get("set", {}).items():
+                for cell in cells.split():
+                    self.assertNotIn(cell, marks)
+                    marks[cell] = name
+        self.assertEqual(marks, owners)
+        for a, b in puzzle.sides:
+            left, right = owners[puzzle.names[a]], owners[puzzle.names[b]]
+            if left != right:
+                self.assertNotEqual(track["finalColors"][left], track["finalColors"][right])
+
+        coordinates = dict(zip(puzzle.names, puzzle.coordinates))
+        width, height = len(puzzle.rows[0]), len(puzzle.rows)
+        for wall, inside in (("L7", "H7"), ("H7", "J6")):
+            blocked = {coordinates[name] for name, owner in owners.items() if owner == wall}
+            exterior = {(-1, -1)}
+            frontier = [(-1, -1)]
+            for x, y in frontier:
+                for a, b in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                    if -1 <= a <= width and -1 <= b <= height and (a, b) not in exterior | blocked:
+                        exterior.add((a, b))
+                        frontier.append((a, b))
+            self.assertTrue(all(coordinates[name] not in exterior for name, owner in owners.items() if owner == inside))
+            self.assertIn(coordinates["M1"], exterior)
+
     def test_bundled_solutions_match_walkthrough_codes(self):
         codes = {"example": "231", "bodyguards": "11122421311", "secret": "112231112113121"}
         for name, code in codes.items():

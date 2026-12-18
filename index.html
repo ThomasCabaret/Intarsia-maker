@@ -9,6 +9,7 @@
   <script src="pas-a-pas.js" defer></script>
   <script src="exemple.js" defer></script>
   <script src="secret.js" defer></script>
+  <script src="enceintes.js" defer></script>
   <script src="lecteur.js" defer></script>
 </head>
 <body>
@@ -26,7 +27,7 @@
             <li>Les régions qui se touchent par un côté doivent pouvoir être coloriées de deux couleurs différentes.</li>
             <li>Un indice compte les régions distinctes qui touchent la sienne par un côté.</li>
           </ol>
-          <a id="puzzle-source" href="https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000W9Q" target="_blank" rel="noopener">Énoncé original et exemple <span aria-hidden="true">↗</span></a>
+          <a id="puzzle-source" href="https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000W9Q" target="_blank" rel="noopener"><span id="puzzle-source-label">Énoncé original et exemple</span> <span aria-hidden="true">↗</span></a>
         </div>
       </details>
     </header>
@@ -35,6 +36,7 @@
       <button type="button" id="tab-example" role="tab" data-track="example" aria-controls="player" aria-selected="true">Exemple</button>
       <button type="button" id="tab-bodyguards" role="tab" data-track="bodyguards" aria-controls="player" aria-selected="false" tabindex="-1">Problème 1</button>
       <button type="button" id="tab-secret" role="tab" data-track="secret" aria-controls="player" aria-selected="false" tabindex="-1">Problème 2</button>
+      <button type="button" id="tab-enceintes" role="tab" data-track="enceintes" aria-controls="player" aria-selected="false" tabindex="-1">Enceintes</button>
     </div>
 
     <main id="player" class="player" role="tabpanel" aria-labelledby="tab-example">
@@ -50,6 +52,7 @@
           <span id="legend-trial" hidden><i class="swatch trial" aria-hidden="true"></i> Marque provisoire</span>
           <span id="legend-conflict" hidden><i class="swatch conflict" aria-hidden="true">×</i> Contradiction</span>
           <span id="legend-badges" hidden>± Parité relative</span>
+          <span id="legend-coloring" hidden><i class="swatch colour-zero" aria-hidden="true"></i><i class="swatch colour-one" aria-hidden="true"></i> Deux couleurs finales</span>
           <span id="legend-exclusions" hidden><i class="swatch excluded" aria-hidden="true"></i><span id="exclusion-caption"></span></span>
         </figcaption>
       </figure>
