@@ -16,7 +16,7 @@ class SolverTests(unittest.TestCase):
         self.assertEqual((result.status, result.probes), ("solved", 0))
         self.assertEqual(len(result.owners), 224)
 
-        script = (PUZZLES.parents[1] / "enceintes.js").read_text(encoding="utf-8")
+        script = (PUZZLES.parents[1] / "archives" / "enceintes.js").read_text(encoding="utf-8")
         track = json.loads(script.removeprefix("const enceintes = ").strip().removesuffix(";"))
         self.assertEqual(track["puzzle"]["clues"], dict(zip(puzzle.region_names, puzzle.degrees)))
         owners = dict(zip(puzzle.names, (puzzle.region_names[r] for r in result.owners)))

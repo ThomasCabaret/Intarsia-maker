@@ -4,6 +4,7 @@ const reader = document.querySelector('#reader');
 const tabs = document.querySelector('#puzzle-tabs');
 const tabButtons = [...tabs.querySelectorAll('[role="tab"]')];
 const player = document.querySelector('#player');
+const archiveNav = document.querySelector('#archive-nav');
 const puzzleName = document.querySelector('#puzzle-name');
 const puzzleTitle = document.querySelector('#puzzle-title');
 const puzzleSource = document.querySelector('#puzzle-source');
@@ -27,15 +28,18 @@ const exclusionLegend = document.querySelector('#legend-exclusions');
 const exclusionCaption = document.querySelector('#exclusion-caption');
 
 const sourceBase = 'https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=';
-const tracks = {
+const requestedTrack = window.location.hash.slice(1);
+const inArchive = new URLSearchParams(window.location.search).get('archive') === 'enceintes' || requestedTrack === 'enceintes';
+const tracks = inArchive ? {
+  enceintes: {
+    ...enceintes, title: 'Enceintes', name: 'Intarsia · Archive de construction',
+    sourceUrl: 'https://github.com/ThomasCabaret/Intarsia-maker/blob/main/archives/construction-enceintes.md',
+    sourceLabel: 'Carnet de construction (solution dévoilée)',
+  },
+} : {
   example: { ...example, title: 'Exemple', name: 'Intarsia · Phistomefel', source: '000W9Q' },
   bodyguards: { puzzle, regions, steps, title: 'Bodyguards', name: 'Intarsia #1 · Phistomefel', source: '000W9O' },
   secret: { ...secret, title: 'Secret', name: 'Intarsia #2 · Phistomefel', source: '000W9Q' },
-  enceintes: {
-    ...enceintes, title: 'Enceintes', name: 'Intarsia · Création originale',
-    sourceUrl: 'https://github.com/ThomasCabaret/Intarsia-maker/blob/main/construction-enceintes.md',
-    sourceLabel: 'Carnet de construction (solution dévoilée)',
-  },
 };
 const cells = new Map();
 const positions = new Map();
@@ -248,7 +252,7 @@ function activateTrack(id) {
   const track = tracks[id];
   activeTrack = id;
   reader.dataset.track = id;
-  player.setAttribute('aria-labelledby', `tab-${id}`);
+  player.setAttribute('aria-labelledby', inArchive ? 'puzzle-title' : `tab-${id}`);
   for (const button of tabButtons) {
     const selected = button.dataset.track === id;
     button.setAttribute('aria-selected', String(selected));
@@ -281,8 +285,14 @@ tabs.addEventListener('keydown', (event) => {
   tabButtons[target].focus();
 });
 
-const requestedTrack = window.location.hash.slice(1);
-activateTrack(Object.hasOwn(tracks, requestedTrack) ? requestedTrack : 'example');
+if (inArchive) {
+  tabs.hidden = true;
+  archiveNav.hidden = false;
+  player.removeAttribute('role');
+  activateTrack('enceintes');
+} else {
+  activateTrack(Object.hasOwn(tracks, requestedTrack) ? requestedTrack : 'example');
+}
 
 previous.addEventListener('click', () => showStep(index - 1));
 next.addEventListener('click', () => showStep(index + 1));

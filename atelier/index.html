@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intarsia · Atelier de construction</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="atelier.css">
+  <script src="sillage.js" defer></script>
+  <script src="atelier.js" defer></script>
+</head>
+<body>
+  <main class="shell workshop">
+    <header class="workshop-heading">
+      <a href="../index.html">← Galerie Intarsia</a>
+      <h1>Atelier de construction</h1>
+      <p>Sillage est une ébauche de 238 cases, sans trou. La grille admet plusieurs partitions.</p>
+    </header>
+
+    <div class="phase-buttons" id="phases" aria-label="Versions de construction"></div>
+    <section class="phase-note" aria-live="polite">
+      <h2 id="phase-title"></h2>
+      <p id="phase-note"></p>
+    </section>
+
+    <div class="workshop-views">
+      <section class="workshop-panel" aria-labelledby="topology-title">
+        <h2 id="topology-title">Tracé continu</h2>
+        <canvas id="topology" width="720" height="608" role="img" aria-label="Poche centrale emboîtée dans une enveloppe traversée par deux séparatrices, avec un verrou à chaque flanc"></canvas>
+        <div class="curve-legend">
+          <span class="crossing">Séparatrices</span>
+          <span class="envelope">Poche</span>
+          <span class="inner">Subdivision intérieure</span>
+          <span class="locks">Verrous latéraux</span>
+          <span class="route" id="route-key" hidden>Raccord visé vers K3</span>
+        </div>
+      </section>
+      <section class="workshop-panel" aria-labelledby="grid-title">
+        <h2 id="grid-title">Grille discrétisée</h2>
+        <div class="view-buttons" id="views" aria-label="Vue de la grille">
+          <button type="button" data-view="clues">Énoncé</button>
+          <button type="button" data-view="fixed">Déductions</button>
+          <button type="button" data-view="owners">Partition visée</button>
+          <button type="button" data-view="variant">Autre partition</button>
+        </div>
+        <label id="variant-control" class="variant-control" hidden>Case testée
+          <select id="variant-cell">
+            <option value="O10">O10 · frontière orientale</option>
+            <option value="K3">K3 · terminal du raccord</option>
+          </select>
+        </label>
+        <div class="board-scroll"><div class="draft-grid" id="draft-grid" role="group" aria-label="Grille de 17 colonnes et 14 lignes"></div></div>
+        <p id="grid-caption" class="grid-caption" aria-live="polite"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

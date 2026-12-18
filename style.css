@@ -42,6 +42,8 @@ h1 { margin: 0; font-size: clamp(2.7rem, 5vw, 4.7rem); line-height: .96; letter-
 .puzzle-tabs button:hover { background: #e3ebe1; }
 .puzzle-tabs [aria-selected="true"] { background: var(--green); color: white; border-color: var(--green); }
 .puzzle-tabs [aria-selected="true"]:hover { background: #234032; }
+.archive-nav { margin: 0 0 16px; }
+.archive-nav a { color: var(--green); font-size: .85rem; }
 .player { display: grid; grid-template-columns: minmax(0, 1fr) minmax(315px, .56fr); align-items: start; gap: clamp(14px, 2vw, 28px); }
 .board-panel, .step-panel { margin: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--paper); }
 .board-panel { padding: clamp(9px, 1.4vw, 20px); }

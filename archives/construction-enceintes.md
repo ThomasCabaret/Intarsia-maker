@@ -1,6 +1,6 @@
 # Carnet de construction d’Enceintes
 
-Ce carnet dévoile la partition. [Ouvrir la grille et son parcours](https://thomascabaret.github.io/Intarsia-maker/#enceintes)
+Ce carnet d’archive dévoile la partition. [Ouvrir la grille et son parcours archivés](https://thomascabaret.github.io/Intarsia-maker/?archive=enceintes)
 
 ## 1. Dessiner deux enceintes emboîtées
 
