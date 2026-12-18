@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Intarsia · Bodyguards — Pas à pas</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="pas-a-pas.js" defer></script>
+  <script src="lecteur.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div>
+        <p class="puzzle-name">Intarsia #1 <span>·</span> Phistomefel</p>
+        <h1>Bodyguards</h1>
+      </div>
+      <details class="rules">
+        <summary>Règles</summary>
+        <div class="rules-content">
+          <ol>
+            <li>Partitionner le plateau en régions connexes par les côtés. Chaque région contient exactement un indice.</li>
+            <li>Les régions qui se touchent par un côté doivent pouvoir être coloriées de deux couleurs différentes.</li>
+            <li>Un indice compte les régions distinctes qui touchent la sienne par un côté.</li>
+          </ol>
+          <a href="https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000W9O" target="_blank" rel="noopener">Énoncé original et exemple <span aria-hidden="true">↗</span></a>
+        </div>
+      </details>
+    </header>
+
+    <main class="player">
+      <figure class="board-panel" aria-labelledby="board-caption">
+        <div class="board-scroll">
+          <div class="board" id="board" role="group" aria-label="Grille de 19 colonnes et 12 lignes"></div>
+        </div>
+        <figcaption id="board-caption" class="legend">
+          <span><i class="swatch added" aria-hidden="true"></i> Nouvelle marque</span>
+          <span><i class="swatch support" aria-hidden="true"></i> Case citée</span>
+          <span><i class="swatch fixed" aria-hidden="true"></i> Région connue</span>
+          <span class="legend-question" id="legend-question" hidden><i class="swatch question" aria-hidden="true">?</i> Possibilités ouvertes</span>
+          <span id="legend-trial" hidden><i class="swatch trial" aria-hidden="true"></i> Marque provisoire</span>
+          <span id="legend-conflict" hidden><i class="swatch conflict" aria-hidden="true">×</i> Contradiction</span>
+        </figcaption>
+      </figure>
+
+      <section class="step-panel" aria-labelledby="step-title">
+        <div class="controls">
+          <div class="navigation">
+            <button type="button" class="previous" id="previous"><span aria-hidden="true">←</span> Précédent</button>
+            <button type="button" class="next" id="next">Suivant <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="progress">
+            <label for="jump">Étape</label>
+            <input id="jump" type="range" min="0" value="0" step="1">
+            <output id="jump-value" for="jump"></output>
+          </div>
+        </div>
+        <div class="step-content" id="step-content" aria-live="polite" aria-atomic="true">
+          <h2 id="step-title"></h2>
+          <div class="explanation" id="explanation"></div>
+          <p class="rule" id="rule" hidden></p>
+          <div class="marks" id="marks" hidden></div>
+          <p class="checkpoint" id="checkpoint" hidden></p>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
