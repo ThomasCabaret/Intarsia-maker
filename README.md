@@ -65,6 +65,8 @@ Open `index.html` in a browser to use the player offline. **Suivant** shows the 
 
 ## Construction workshop and archive
 
+Retours specifies the deductions that should create the route. Its compact trial forces a split in A, identifies a distant fragment of R, and fixes a separate eastern terminal for A. The sketch shows the resulting enclosure and a nested mechanism. The puzzle still has multiple solutions. [Open Retours](https://thomascabaret.github.io/Intarsia-maker/atelier/retours.html) · [Read the construction notes](atelier/retours.md)
+
 Tressage starts with a single winding region that separates three pockets. The workshop reveals their subdivisions before rasterising the design. Its 17 × 14 trial preserves the 16 intended contacts and has multiple solutions. [Open Tressage](https://thomascabaret.github.io/Intarsia-maker/atelier/tressage.html) · [Read the construction notes](atelier/tressage.md)
 
 Sillage is a work in progress on a full 17 × 14 board. The workshop pairs the continuous drawing with the rasterised board across four revisions. It shows the deductions already supported by the clues and a concrete second partition. [Open the construction workshop](https://thomascabaret.github.io/Intarsia-maker/atelier/) · [Read the construction notes](atelier/README.md)

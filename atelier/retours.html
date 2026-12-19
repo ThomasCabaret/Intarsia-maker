@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intarsia · Retours</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="atelier.css">
+  <link rel="stylesheet" href="tressage.css">
+  <script src="retours.js" defer></script>
+  <script src="retours-vue.js" defer></script>
+</head>
+<body>
+  <main class="shell workshop">
+    <header class="workshop-heading">
+      <nav class="workshop-links" aria-label="Navigation">
+        <a href="../index.html">← Galerie Intarsia</a>
+        <a href="tressage.html">Tressage</a>
+      </nav>
+      <h1>Retours</h1>
+      <p>Trois amorces pour faire naître le trajet des régions. Ébauche sur 238 cases.</p>
+    </header>
+    <div class="phase-buttons" id="phases" aria-label="Amorces de construction"></div>
+    <div class="territory-layout" id="layout">
+      <section class="workshop-panel" aria-labelledby="map-title">
+        <h2 id="map-title">Plan des régions</h2>
+        <canvas id="regions" width="960" height="816" role="img" aria-label="Plan des régions et emplacement des amorces"></canvas>
+        <p class="grid-caption" id="map-caption"></p>
+      </section>
+      <section class="workshop-panel territory-notes" aria-labelledby="stage-title">
+        <h2 id="stage-title"></h2>
+        <p id="stage-note"></p>
+        <ul class="pocket-list" id="stage-evidence"></ul>
+        <div class="grid-proof" id="grid-proof" hidden>
+          <div class="view-buttons" id="views" aria-label="Vue de la grille">
+            <button type="button" data-view="proof">Déductions</button>
+            <button type="button" data-view="owners">Partition visée</button>
+            <button type="button" data-view="north">Variante en C3</button>
+            <button type="button" data-view="strip">Variante en J4</button>
+          </div>
+          <div class="board-scroll"><div class="draft-grid" id="draft-grid" role="group" aria-label="Grille de 17 colonnes et 14 lignes"></div></div>
+          <p class="grid-caption" id="grid-caption" aria-live="polite"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
